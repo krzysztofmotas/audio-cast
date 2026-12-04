@@ -151,10 +151,12 @@ html.drawn canvas { display: block; width: 100%; height: 100%; }
     }
     picture.src = "video.webm?v=" + encodeURIComponent(id);
     sound.src = "audio.webm?v=" + encodeURIComponent(id);
+    sound.muted = false;
   };
-  // A browser that wants a click before sound plays the film silent rather than not at all
-  const play = (media) => media.play().catch(() => {
-    if (media === sound && !sound.muted) {
+  // A browser that wants a click before sound plays the film silent rather than not at all. A play() cut short by a
+  // pause or a new film, or one whose file did not load, is rejected too: muting on those left the sound off for good
+  const play = (media) => media.play().catch((error) => {
+    if (media === sound && !sound.muted && error && error.name === "NotAllowedError") {
       sound.muted = true;
       sound.play().catch(() => {});
     }
